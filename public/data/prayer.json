@@ -1,0 +1,12 @@
+{
+  "location": "Dhaka, Bangladesh",
+  "times": {
+    "Fajr": "4:35 AM",
+    "Sunrise": "5:50 AM",
+    "Dhuhr": "12:05 PM",
+    "Asr": "3:35 PM",
+    "Maghrib": "6:15 PM",
+    "Isha": "7:35 PM"
+  },
+  "qibla_angle": 262
+}

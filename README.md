@@ -1,11 +1,38 @@
-<div align="center">
+# আল-ফুরকান (Al-Furqan: Islamic Companion) 🕌
 
-<img width="1200" height="475" alt="GHBanner" src="https://github.com/user-attachments/assets/0aa67016-6eaf-458a-adb2-6e31a0763ed6" />
+একটি পূর্ণাঙ্গ এবং আধুনিক ইসলামিক অ্যাপ্লিকেশন — কুরআন শরীফ (হাফেজী ও সাধারণ মুসহাফ ভিউ), হাদিস সম্ভার, দু'আ, নামাজের সময়সূচি এবং কিবলা কম্পাস সমৃদ্ধ।
 
-  <h1>Built with AI Studio</h2>
+---
 
-  <p>The fastest path from prompt to production with Gemini.</p>
+## 🚀 গিটহাব অ্যাকশন (GitHub Actions) দিয়ে সরাসরি অ্যান্ড্রয়েড APK বিল্ড করা
 
-  <a href="https://aistudio.google.com/apps">Start building</a>
+এই প্রজেক্টটি **GitHub Actions** দিয়ে সম্পূর্ণ স্বয়ংক্রিয়ভাবে অ্যান্ড্রয়েড মোবাইল অ্যাপ (`.apk`) এবং ওয়েব অ্যাপ বিল্ড করার জন্য প্রস্তুত করা হয়েছে।
 
-</div>
+### 📱 অ্যান্ড্রয়েড APK ডাউনলোড করার নিয়ম:
+
+1. আপনার গিটহাব রিপোজিটরিতে কোড পুশ করুন (`git push origin main`) অথবা AI Studio থেকে **Push to GitHub** করুন।
+2. গিটহাব রিপোজিটরির **Actions** ট্যাবে যান।
+3. বাম পাশের মেনু থেকে **"Build Android APK"** ওয়ার্কফ্লো দেখতে পাবেন।
+   - কোড পুশ করার সাথে সাথে এটি স্বয়ংক্রিয়ভাবে চালু হয়ে যাবে।
+   - অথবা আপনি চাইলে **"Run workflow"** বাটনে ক্লিক করে ম্যানুয়ালি যেকোনো সময় রান করতে পারেন।
+4. বিল্ড সম্পন্ন হলে (সবুজ টিক চিহ্ন দেখালে) বিল্ড হিস্ট্রি/রান এর উপর ক্লিক করুন।
+5. পৃষ্ঠার নিচের দিকে **Artifacts** সেকশনে যান।
+6. সেখানে **`Al-Furqan-Quran-App-APK`** নামের ফাইল পাবেন — এটি ডাউনলোড করুন এবং আপনার অ্যান্ড্রয়েড ফোনে ইনস্টল করে ব্যবহার করুন!
+
+---
+
+## ⚙️ প্রজেক্টের স্ক্রিপ্টসমূহ (NPM Scripts)
+
+- `npm run dev` : লোকাল ডেভেলপমেন্ট সার্ভার চালু করে (`localhost:3000`)
+- `npm run build` : প্রোডাকশন ওয়েব বান্ডেল তৈরি করে (`dist/` ফোল্ডারে)
+- `npm run lint` : TypeScript টাইপ ও লিন্ট চেক করে
+- `npm run cap:sync` : ওয়েব অ্যাসেটগুলোকে অ্যান্ড্রয়েড প্রজেক্টের সাথে সিঙ্ক করে
+- `npm run build:apk-prep` : ওয়েব বিল্ড তৈরি করে সরাসরি অ্যান্ড্রয়েডে সিঙ্ক করে
+
+---
+
+## 🛠️ প্রযুক্তি (Tech Stack)
+
+- **Frontend:** HTML5, Tailwind CSS, JavaScript (ES6+), Vite
+- **Mobile Engine:** Capacitor Android Native Platform
+- **CI/CD:** GitHub Actions (Android SDK 35, Java JDK 21, Node.js 22)

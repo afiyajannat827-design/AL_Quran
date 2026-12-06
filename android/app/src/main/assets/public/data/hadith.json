@@ -1,0 +1,42 @@
+{
+  "collections": [
+    {
+      "id": "bukhari",
+      "name": "Sahih al-Bukhari",
+      "hadiths": [
+        {
+          "id": 1,
+          "text_ar": "إِنَّمَا الأَعْمَالُ بِالنِّيَّاتِ",
+          "text_en": "Actions are but by intentions...",
+          "text_bn": "নিশ্চয়ই সকল কাজ নিয়তের ওপর নির্ভরশীল...",
+          "reference": "Sahih al-Bukhari 1",
+          "category": "Faith"
+        },
+        {
+          "id": 2,
+          "text_ar": "الدِّينُ النَّصِيحَةُ",
+          "text_en": "The religion is sincerity.",
+          "text_bn": "দ্বীন হলো কল্যাণকামিতা।",
+          "reference": "Sahih Muslim 55",
+          "category": "Faith"
+        },
+        {
+          "id": 3,
+          "text_ar": "الْخَيْرُ كَثِيرٌ وَمَنْ يَعْمَلُ بِهِ قَلِيلٌ",
+          "text_en": "Goodness is abundant, but those who act upon it are few.",
+          "text_bn": "কল্যাণ অনেক, কিন্তু আমলকারী কম।",
+          "reference": "Sunan Ibn Majah",
+          "category": "Character"
+        },
+        {
+          "id": 5027,
+          "text_ar": "خَيْرُكُمْ مَنْ تَعَلَّمَ الْقُرْآنَ وَعَلَّمَهُ",
+          "text_en": "The best among you are those who learn the Quran and teach it.",
+          "text_bn": "তোমাদের মধ্যে সর্বোত্তম সেই ব্যক্তি যে কুরআন শিক্ষা করে এবং অন্যকে শিক্ষা দেয়।",
+          "reference": "Sahih al-Bukhari 5027",
+          "category": "Quran"
+        }
+      ]
+    }
+  ]
+}

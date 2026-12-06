@@ -1,0 +1,87 @@
+{
+  "surahs": [
+    {
+      "id": 1,
+      "name": "Al-Fatiha",
+      "transliteration": "Al-Fatiha",
+      "translation": "The Opening",
+      "type": "Meccan",
+      "total_ayahs": 7,
+      "ayahs": [
+        {
+          "id": 1,
+          "text": "بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ",
+          "translation_en": "In the name of Allah, the Entirely Merciful, the Especially Merciful.",
+          "translation_bn": "পরম করুণাময় ও অসীম দয়ালু আল্লাহর নামে শুরু করছি।",
+          "audio": "https://cdn.islamic.network/quran/audio/128/ar.alafasy/1.mp3"
+        },
+        {
+          "id": 2,
+          "text": "الْحَمْدُ لِلَّهِ رَبِّ الْعَالَمِينَ",
+          "translation_en": "[All] praise is [due] to Allah, Lord of the worlds -",
+          "translation_bn": "যাবতীয় প্রশংসা আল্লাহর জন্য, যিনি সকল সৃষ্টির পালনকর্তা।",
+          "audio": "https://cdn.islamic.network/quran/audio/128/ar.alafasy/2.mp3"
+        }
+      ]
+    },
+    {
+      "id": 2,
+      "name": "Al-Baqarah",
+      "transliteration": "Al-Baqarah",
+      "translation": "The Cow",
+      "type": "Medinan",
+      "total_ayahs": 286,
+      "ayahs": [
+        {
+          "id": 1,
+          "text": "الَمَ",
+          "translation_en": "Alif, Lam, Meem.",
+          "translation_bn": "আলিফ-লাম-মীম।",
+          "audio": "https://cdn.islamic.network/quran/audio/128/ar.alafasy/8.mp3"
+        },
+        {
+          "id": 2,
+          "text": "ذَٰلِكَ الْكِتَابُ لَا رَيْبَ ۛ فِيهِ ۛ هُدًى لِلْمُتَّقِينَ",
+          "translation_en": "This is the Book about which there is no doubt, a guidance for those conscious of Allah -",
+          "translation_bn": "এ সেই কিতাব যাতে কোনই সন্দেহ নেই। পরহেযগারদের জন্য পথ প্রদর্শক।",
+          "audio": "https://cdn.islamic.network/quran/audio/128/ar.alafasy/9.mp3"
+        }
+      ]
+    },
+    {
+      "id": 112,
+      "name": "Al-Ikhlas",
+      "transliteration": "Al-Ikhlas",
+      "translation": "Sincerity",
+      "type": "Meccan",
+      "total_ayahs": 4,
+      "ayahs": [
+        {
+          "id": 1,
+          "text": "قُلْ هُوَ اللَّهُ أَحَدٌ",
+          "translation_en": "Say, \"He is Allah, [who is] One,",
+          "translation_bn": "বলুন, তিনি আল্লাহ, এক,",
+          "audio": "https://cdn.islamic.network/quran/audio/128/ar.alafasy/6222.mp3"
+        }
+      ]
+    },
+    {
+      "id": 113,
+      "name": "Al-Falaq",
+      "transliteration": "Al-Falaq",
+      "translation": "The Daybreak",
+      "type": "Meccan",
+      "total_ayahs": 5,
+      "ayahs": []
+    },
+    {
+      "id": 114,
+      "name": "An-Nas",
+      "transliteration": "An-Nas",
+      "translation": "Mankind",
+      "type": "Meccan",
+      "total_ayahs": 6,
+      "ayahs": []
+    }
+  ]
+}

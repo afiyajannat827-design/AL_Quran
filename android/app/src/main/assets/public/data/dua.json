@@ -1,0 +1,36 @@
+{
+  "duas": [
+    {
+      "id": 1,
+      "title": "Before Sleeping",
+      "text_ar": "بِاسْمِكَ اللَّهُمَّ أَمُوتُ وَأَحْيَا",
+      "text_en": "In Your name, O Allah, I die and I live.",
+      "text_bn": "হে আল্লাহ! আপনার নাম নিয়েই আমি মৃত্যুবরণ করছি (ঘুমাচ্ছি) এবং আপনার নাম নিয়েই জীবিত (জাগ্রত) হব।",
+      "reference": "Sahih al-Bukhari 6324"
+    },
+    {
+      "id": 2,
+      "title": "Upon Waking Up",
+      "text_ar": "الْحَمْدُ لِلَّهِ الَّذِي أَحْيَانَا بَعْدَ مَا أَمَاتَنَا وَإِلَيْهِ النُّشُورُ",
+      "text_en": "Praise is to Allah who has given us life after taking it from us and unto Him is the resurrection.",
+      "text_bn": "সমস্ত প্রশংসা আল্লাহর জন্য, যিনি আমাদের মৃত করার পর জীবিত করেছেন এবং তাঁর দিকেই পুনরুত্থান।",
+      "reference": "Sahih al-Bukhari 6312"
+    },
+    {
+      "id": 3,
+      "title": "Before Eating",
+      "text_ar": "بِسْمِ اللَّهِ",
+      "text_en": "In the name of Allah.",
+      "text_bn": "আল্লাহর নামে (শুরু করছি)।",
+      "reference": "Sunan Abi Dawud"
+    },
+    {
+      "id": 4,
+      "title": "After Eating",
+      "text_ar": "الْحَمْدُ لِلَّهِ الَّذِي أَطْعَمَنَا وَسَقَانَا وَجَعَلَنَا مُسْلِمِينَ",
+      "text_en": "Praise be to Allah who has fed us and given us drink and made us Muslims.",
+      "text_bn": "সমস্ত প্রশংসা আল্লাহর জন্য, যিনি আমাদের আহার করিয়েছেন ও পান করিয়েছেন এবং আমাদের মুসলিম বানিয়েছেন।",
+      "reference": "Sunan Abi Dawud"
+    }
+  ]
+}

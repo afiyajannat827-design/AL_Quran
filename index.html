@@ -1,0 +1,598 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Al-Furqan | Islamic Companion</title>
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Inter:wght@300;400;500;600;700&family=Noto+Sans+Bengali:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="manifest" href="/manifest.json">
+    <script>
+      if ('serviceWorker' in navigator) {
+        window.addEventListener('load', () => {
+          navigator.serviceWorker.register('/sw.js').then(reg => {
+            console.log('SW registered:', reg);
+          }).catch(err => {
+            console.log('SW registration failed:', err);
+          });
+        });
+      }
+    </script>
+  </head>
+  <body class="bg-stone-50 text-stone-900 font-sans transition-colors duration-300">
+    <div id="app" class="flex h-screen overflow-hidden">
+      <!-- Sidebar -->
+      <aside id="sidebar" class="w-64 bg-white border-r border-stone-200 flex-shrink-0 hidden md:flex flex-col">
+        <div class="p-6 border-b border-stone-100">
+          <h1 class="text-2xl font-bold text-emerald-700 flex items-center gap-2">
+            <span class="text-3xl">🕌</span> Al-Furqan
+          </h1>
+        </div>
+        <nav class="flex-1 overflow-y-auto p-4 space-y-2 no-scrollbar">
+          <button data-section="dashboard" class="nav-item active w-full flex items-center gap-3 px-4 py-3 rounded-xl text-stone-600 hover:bg-emerald-50 hover:text-emerald-700 transition-all active:scale-95">
+            <span class="text-xl">🏠</span>
+            <div class="text-left">
+              <div class="text-sm font-bold">Dashboard</div>
+              <div class="text-[10px] opacity-60">ড্যাশবোর্ড</div>
+            </div>
+          </button>
+          <button data-section="quran" class="nav-item w-full flex items-center gap-3 px-4 py-3 rounded-xl text-stone-600 hover:bg-emerald-50 hover:text-emerald-700 transition-all active:scale-95">
+            <span class="text-xl">📖</span>
+            <div class="text-left">
+              <div class="text-sm font-bold">Quran</div>
+              <div class="text-[10px] opacity-60">আল-কুরআন</div>
+            </div>
+          </button>
+          <button id="nav-hafezi-quran" data-section="hafezi" class="nav-item w-full flex items-center gap-3 px-4 py-3 rounded-xl text-stone-600 hover:bg-emerald-50 hover:text-emerald-700 transition-all active:scale-95">
+            <span class="text-xl">🕌</span>
+            <div class="text-left">
+              <div class="text-sm font-bold">Hafizi Quran</div>
+              <div class="text-[10px] opacity-60">হাফেজী কোরআন</div>
+            </div>
+          </button>
+          <button data-section="hadith" class="nav-item w-full flex items-center gap-3 px-4 py-3 rounded-xl text-stone-600 hover:bg-emerald-50 hover:text-emerald-700 transition-all active:scale-95">
+            <span class="text-xl">📚</span>
+            <div class="text-left">
+              <div class="text-sm font-bold">Hadith</div>
+              <div class="text-[10px] opacity-60">হাদিস</div>
+            </div>
+          </button>
+          <button data-section="dua" class="nav-item w-full flex items-center gap-3 px-4 py-3 rounded-xl text-stone-600 hover:bg-emerald-50 hover:text-emerald-700 transition-all active:scale-95">
+            <span class="text-xl">🤲</span>
+            <div class="text-left">
+              <div class="text-sm font-bold">Dua</div>
+              <div class="text-[10px] opacity-60">দুয়া ও জিকির</div>
+            </div>
+          </button>
+          <button data-section="prayer" class="nav-item w-full flex items-center gap-3 px-4 py-3 rounded-xl text-stone-600 hover:bg-emerald-50 hover:text-emerald-700 transition-all active:scale-95">
+            <span class="text-xl">⏱️</span>
+            <div class="text-left">
+              <div class="text-sm font-bold">Prayer Tools</div>
+              <div class="text-[10px] opacity-60">নামাজের সময়</div>
+            </div>
+          </button>
+          <button data-section="zakat" class="nav-item w-full flex items-center gap-3 px-4 py-3 rounded-xl text-stone-600 hover:bg-emerald-50 hover:text-emerald-700 transition-all active:scale-95">
+            <span class="text-xl">💰</span>
+            <div class="text-left">
+              <div class="text-sm font-bold">Zakat</div>
+              <div class="text-[10px] opacity-60">যাকাত ক্যালকুলেটর</div>
+            </div>
+          </button>
+          <div class="pt-4 pb-2 px-4 text-[10px] font-black text-stone-300 uppercase tracking-[0.2em]">Personal</div>
+          <button data-section="favorites" class="nav-item w-full flex items-center gap-3 px-4 py-3 rounded-xl text-stone-600 hover:bg-emerald-50 hover:text-emerald-700 transition-all active:scale-95">
+            <span class="text-xl">⭐</span>
+            <div class="text-left">
+              <div class="text-sm font-bold">Favorites</div>
+              <div class="text-[10px] opacity-60">প্রিয় তালিকা</div>
+            </div>
+          </button>
+          <button data-section="settings" class="nav-item w-full flex items-center gap-3 px-4 py-3 rounded-xl text-stone-600 hover:bg-emerald-50 hover:text-emerald-700 transition-all active:scale-95">
+            <span class="text-xl">⚙️</span>
+            <div class="text-left">
+              <div class="text-sm font-bold">Settings</div>
+              <div class="text-[10px] opacity-60">সেটিংস</div>
+            </div>
+          </button>
+        </nav>
+        <div class="p-4 border-t border-stone-100">
+          <div id="reading-progress-mini" class="bg-emerald-50 p-3 rounded-xl">
+            <div class="flex justify-between text-xs font-medium text-emerald-800 mb-1">
+              <span>Daily Goal</span>
+              <span id="goal-percent">0%</span>
+            </div>
+            <div class="w-full bg-emerald-200 h-1.5 rounded-full overflow-hidden">
+              <div id="goal-bar" class="bg-emerald-600 h-full transition-all duration-500" style="width: 0%"></div>
+            </div>
+          </div>
+        </div>
+      </aside>
+
+      <!-- Main Content -->
+      <main class="flex-1 flex flex-col min-w-0 bg-stone-50 overflow-hidden">
+        <!-- Header -->
+        <header class="header-glass h-16 flex items-center justify-between px-4 sm:px-6 flex-shrink-0">
+          <div class="flex items-center gap-3 sm:gap-4 flex-1">
+            <button id="mobile-menu-btn" class="md:hidden p-2 -ml-2 text-2xl hover:bg-stone-100 rounded-full transition-colors active:scale-95">☰</button>
+            <div class="relative max-w-xs sm:max-w-md w-full">
+              <span class="absolute left-3 top-1/2 -translate-y-1/2 text-stone-400">🔍</span>
+              <input type="text" id="global-search" placeholder="Search..." class="w-full pl-9 pr-4 py-2 bg-stone-100/50 border-stone-200/50 focus:bg-white focus:border-emerald-500 focus:ring-4 focus:ring-emerald-500/10 rounded-2xl text-sm transition-all outline-none">
+            </div>
+          </div>
+          <div class="flex items-center gap-2 sm:gap-3">
+            <button id="theme-toggle" class="p-2 hover:bg-stone-100 rounded-full transition-colors active:scale-95" title="Toggle Theme">
+              <span id="theme-icon">🌙</span>
+            </button>
+            <div class="h-6 w-px bg-stone-200 mx-1"></div>
+            <div class="flex items-center gap-2">
+              <span class="text-[10px] sm:text-xs font-medium text-stone-500 hidden xs:inline">Last Read:</span>
+              <button id="jump-to-last" class="text-[10px] sm:text-xs font-bold text-emerald-700 hover:underline max-w-[80px] sm:max-w-none truncate">Surah Al-Fatiha</button>
+            </div>
+          </div>
+        </header>
+
+        <!-- Content Area -->
+        <div id="content-viewport" class="flex-1 overflow-y-auto">
+          <div class="section-container">
+          <!-- Dashboard Section -->
+          <section id="section-dashboard" class="content-section space-y-8">
+            <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+              <!-- Welcome Card -->
+              <div class="lg:col-span-2 bg-emerald-700 rounded-[2rem] p-6 sm:p-10 text-white relative overflow-hidden shadow-2xl shadow-emerald-900/20">
+                <div class="relative z-10">
+                  <h2 class="text-2xl sm:text-4xl font-bold mb-3">Assalamu Alaikum</h2>
+                  <p class="text-emerald-50 text-sm sm:text-lg mb-8 max-w-lg opacity-90">"Verily, in the remembrance of Allah do hearts find rest." (13:28)</p>
+                  <div class="flex flex-wrap gap-3 sm:gap-4">
+                    <button data-section="quran" class="bg-white text-emerald-700 px-6 sm:px-8 py-3 rounded-2xl font-bold text-xs sm:text-sm hover:bg-emerald-50 transition-all active:scale-95 shadow-lg">Continue Reading</button>
+                    <button data-section="prayer" class="bg-emerald-600/40 backdrop-blur-md border border-emerald-400/30 px-6 sm:px-8 py-3 rounded-2xl font-bold text-xs sm:text-sm hover:bg-emerald-600/60 transition-all active:scale-95">Prayer Times</button>
+                  </div>
+                </div>
+                <div class="absolute -right-12 -bottom-12 opacity-10 text-[180px] sm:text-[240px] pointer-events-none transform rotate-12">🕌</div>
+              </div>
+
+              <!-- Prayer Times Card -->
+              <div class="bg-white rounded-[2rem] p-6 border border-stone-200/60 shadow-xl shadow-stone-200/50">
+                <div class="flex justify-between items-start mb-6">
+                  <div>
+                    <h3 class="font-bold text-stone-800 text-lg">Prayer Times</h3>
+                    <div id="location-status" class="text-[9px] uppercase tracking-widest font-black mt-1 px-2 py-0.5 rounded-lg bg-stone-100 text-stone-400 inline-block">Detecting...</div>
+                  </div>
+                  <div id="live-clock" class="text-xs font-mono font-bold text-emerald-600 bg-emerald-50 px-3 py-1.5 rounded-xl border border-emerald-100">12:00:00 PM</div>
+                </div>
+                <div id="mini-prayer-times" class="space-y-3">
+                  <!-- Skeleton or dynamic content -->
+                </div>
+                <div id="hijri-date" class="mt-4 pt-4 border-t border-stone-100 text-center text-xs font-bold text-emerald-800">
+                  Loading Hijri Date...
+                </div>
+              </div>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+              <!-- Daily Ayah -->
+              <div class="bg-white rounded-[2rem] p-6 sm:p-8 border border-stone-200/60 shadow-xl shadow-stone-200/50 group hover:border-emerald-500/30 transition-all cursor-pointer">
+                <h3 class="font-bold text-stone-800 mb-6 flex items-center gap-2">
+                  <span class="w-8 h-8 rounded-xl bg-amber-50 text-amber-600 flex items-center justify-center text-sm shadow-sm">✨</span> 
+                  Daily Ayah
+                </h3>
+                <div id="daily-ayah-content" class="space-y-6">
+                  <p class="text-2xl sm:text-3xl font-arabic text-right leading-[1.8] text-stone-800" dir="rtl">بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ</p>
+                  <p class="text-stone-600 italic text-sm sm:text-base border-l-4 border-emerald-500 pl-4 py-1 bg-emerald-50/30 rounded-r-xl">"In the name of Allah, the Entirely Merciful, the Especially Merciful."</p>
+                  <div class="text-[10px] uppercase tracking-widest text-stone-400 font-bold bg-stone-50 px-3 py-1.5 rounded-lg inline-block">Surah Al-Fatiha: 1</div>
+                </div>
+              </div>
+
+              <!-- Daily Hadith -->
+              <div class="bg-white rounded-[2rem] p-6 sm:p-8 border border-stone-200/60 shadow-xl shadow-stone-200/50 group hover:border-emerald-500/30 transition-all cursor-pointer">
+                <h3 class="font-bold text-stone-800 mb-6 flex items-center gap-2">
+                  <span class="w-8 h-8 rounded-xl bg-blue-50 text-blue-600 flex items-center justify-center text-sm shadow-sm">📜</span> 
+                  Daily Hadith
+                </h3>
+                <div id="daily-hadith-content" class="space-y-6">
+                  <p class="text-stone-700 leading-relaxed text-sm sm:text-base italic">"The best among you are those who learn the Quran and teach it."</p>
+                  <div class="text-[10px] uppercase tracking-widest text-stone-400 font-bold bg-stone-50 px-3 py-1.5 rounded-lg inline-block">— Sahih al-Bukhari 5027</div>
+                </div>
+              </div>
+            </div>
+          </section>
+
+          <!-- Quran Section -->
+          <section id="section-quran" class="content-section hidden space-y-6">
+            <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
+              <h2 class="text-2xl font-bold text-stone-800">Holy Quran</h2>
+              <div class="flex items-center gap-2 bg-white p-1 rounded-xl border border-stone-200">
+                <button id="view-surah-list" class="px-3 py-1.5 rounded-lg text-xs font-bold bg-emerald-600 text-white shadow-sm">Surah</button>
+                <button id="view-juz-list" class="px-3 py-1.5 rounded-lg text-xs font-bold text-stone-500 hover:bg-stone-50">Juz</button>
+                <button id="view-page-list" class="px-3 py-1.5 rounded-lg text-xs font-bold text-stone-500 hover:bg-stone-50">Page</button>
+              </div>
+              <div class="flex items-center gap-2 ml-auto">
+                <span class="text-[10px] font-bold text-stone-400 uppercase tracking-widest hidden sm:inline">Hafezi Mode</span>
+                <button id="quran-hafezi-toggle" class="w-12 h-6 rounded-full bg-stone-200 relative transition-all">
+                  <div class="dot absolute left-1 top-1 w-4 h-4 rounded-full bg-white transition-all"></div>
+                </button>
+              </div>
+            </div>
+            <div id="surah-list-container" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4">
+              <!-- Surah cards will be injected here -->
+            </div>
+            <div id="juz-list-container" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4 hidden">
+              <!-- Juz cards will be injected here -->
+            </div>
+            <div id="page-list-container" class="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-6 xl:grid-cols-8 gap-4 hidden">
+              <!-- Page cards will be injected here -->
+            </div>
+          </section>
+
+          <!-- Surah Detail View (Hidden by default) -->
+          <section id="section-surah-detail" class="content-section hidden space-y-6">
+            <div class="flex flex-wrap items-center gap-4 mb-4 sm:mb-8">
+              <button id="back-to-surahs" class="btn-touch p-2 hover:bg-stone-200 rounded-full transition-colors">←</button>
+              <div class="flex-1">
+                <h2 id="detail-surah-name" class="text-xl sm:text-2xl font-bold text-stone-800">Surah Name</h2>
+                <p id="detail-surah-info" class="text-xs text-stone-500">Makki • 7 Ayahs</p>
+              </div>
+              <div class="w-full sm:w-auto flex items-center justify-between sm:justify-end gap-2 order-last sm:order-none mt-2 sm:mt-0">
+                <div class="relative flex-1 sm:flex-none">
+                  <input type="number" id="jump-to-ayah-input" placeholder="Jump to Ayah" class="w-full sm:w-32 pl-3 pr-8 py-2 bg-stone-100 border-stone-200/50 focus:bg-white focus:border-emerald-500 rounded-xl text-xs outline-none">
+                  <button id="jump-to-ayah-btn" class="absolute right-2 top-1/2 -translate-y-1/2 text-emerald-600">↵</button>
+                </div>
+                <button id="play-full-surah" class="bg-emerald-600 text-white px-5 py-2 rounded-full text-xs sm:text-sm font-bold hover:bg-emerald-700 shadow-lg active:scale-95 transition-all">▶ Play All</button>
+                <button id="surah-settings-btn" class="p-2 hover:bg-stone-200 rounded-full">⚙️</button>
+              </div>
+            </div>
+            <div id="ayahs-container" class="space-y-8 max-w-4xl mx-auto">
+              <!-- Ayahs will be injected here -->
+            </div>
+          </section>
+
+          <!-- Hafizi Quran Reader Section -->
+          <section id="section-hafezi" class="content-section hidden space-y-6">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+              <div>
+                <h2 class="text-2xl font-bold text-stone-800">Hafizi Quran Sharif</h2>
+                <p class="text-xs text-stone-500">Traditional 15-line mushaf layout</p>
+              </div>
+              <div class="flex items-center gap-3">
+                <div class="flex bg-stone-100 p-1 rounded-xl border border-stone-200">
+                  <button id="hafezi-view-text" class="px-4 py-1.5 rounded-lg text-xs font-bold bg-emerald-600 text-white shadow-sm">Text</button>
+                  <button id="hafezi-view-image" class="px-4 py-1.5 rounded-lg text-xs font-bold text-stone-500 hover:bg-white transition-all">Mushaf</button>
+                </div>
+                <div class="relative">
+                  <input type="number" id="hafezi-page-input" placeholder="Page" class="w-16 px-3 py-1.5 rounded-xl border border-stone-200 text-sm outline-none focus:border-emerald-500">
+                  <button id="hafezi-go-btn" class="absolute right-2 top-1/2 -translate-y-1/2 text-emerald-600 font-bold">↵</button>
+                </div>
+              </div>
+            </div>
+            
+            <div id="hafezi-reader-container" class="relative group">
+               <!-- Content will be injected here: either Page Image or Styled Text Page -->
+               <div id="hafezi-content" class="min-h-[600px] flex items-center justify-center">
+                 <div class="text-center animate-pulse text-stone-400">Select a page to start reading...</div>
+               </div>
+            </div>
+
+            <!-- Hafezi Pagination -->
+            <div class="flex justify-between items-center max-w-lg mx-auto gap-4 mt-8">
+               <button id="hafezi-prev" class="flex-1 py-4 bg-white border-2 border-stone-100 rounded-[1.5rem] font-bold text-stone-700 shadow-sm hover:border-emerald-500 hover:text-emerald-700 transition-all flex items-center justify-center gap-2 active:scale-95">
+                 <span class="text-xl">←</span>
+                 <span>Previous Page</span>
+               </button>
+               <button id="hafezi-next" class="flex-1 py-4 bg-white border-2 border-stone-100 rounded-[1.5rem] font-bold text-stone-700 shadow-sm hover:border-emerald-500 hover:text-emerald-700 transition-all flex items-center justify-center gap-2 active:scale-95">
+                 <span>Next Page</span>
+                 <span class="text-xl">→</span>
+               </button>
+            </div>
+          </section>
+
+          <!-- Hadith Section -->
+          <section id="section-hadith" class="content-section hidden space-y-6">
+            <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
+              <h2 class="text-2xl font-bold text-stone-800">Hadith Collections</h2>
+              <div class="relative w-full md:w-72">
+                <input type="text" id="hadith-section-search" placeholder="Search hadith..." class="w-full bg-white border border-stone-200 rounded-xl py-2 px-10 focus:outline-none focus:ring-2 focus:ring-emerald-500/20 focus:border-emerald-500 transition-all text-sm">
+                <span class="absolute left-3 top-1/2 -translate-y-1/2 text-stone-400">🔍</span>
+              </div>
+            </div>
+            <div class="flex gap-4 overflow-x-auto pb-2 no-scrollbar">
+              <button class="hadith-cat active whitespace-nowrap px-4 py-2 rounded-full bg-emerald-600 text-white text-sm font-bold">All</button>
+              <button class="hadith-cat whitespace-nowrap px-4 py-2 rounded-full bg-white border border-stone-200 text-stone-600 text-sm font-bold hover:border-emerald-500">Faith</button>
+              <button class="hadith-cat whitespace-nowrap px-4 py-2 rounded-full bg-white border border-stone-200 text-stone-600 text-sm font-bold hover:border-emerald-500">Character</button>
+              <button class="hadith-cat whitespace-nowrap px-4 py-2 rounded-full bg-white border border-stone-200 text-stone-600 text-sm font-bold hover:border-emerald-500">Quran</button>
+            </div>
+            <div id="hadith-list-container" class="space-y-4">
+              <!-- Hadith cards will be injected here -->
+            </div>
+          </section>
+
+          <!-- Dua Section -->
+          <section id="section-dua" class="content-section hidden space-y-6">
+            <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
+              <h2 class="text-2xl font-bold text-stone-800">Daily Duas</h2>
+              <div class="relative w-full md:w-72">
+                <input type="text" id="dua-section-search" placeholder="Search duas..." class="w-full bg-white border border-stone-200 rounded-xl py-2 px-10 focus:outline-none focus:ring-2 focus:ring-emerald-500/20 focus:border-emerald-500 transition-all text-sm">
+                <span class="absolute left-3 top-1/2 -translate-y-1/2 text-stone-400">🔍</span>
+              </div>
+            </div>
+            <div id="dua-list-container" class="grid grid-cols-1 md:grid-cols-2 gap-4">
+              <!-- Dua cards will be injected here -->
+            </div>
+          </section>
+
+          <!-- Prayer Tools Section -->
+          <section id="section-prayer" class="content-section hidden space-y-8">
+            <h2 class="text-2xl font-bold text-stone-800">Prayer & Tools</h2>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
+              <!-- Full Prayer Times -->
+              <div class="bg-white rounded-3xl p-8 border border-stone-200 shadow-sm">
+                <h3 class="text-xl font-bold mb-6">Prayer Times</h3>
+                <div id="full-prayer-times" class="space-y-4">
+                  <!-- Dynamic content -->
+                </div>
+              </div>
+              <!-- Qibla & Tools -->
+              <div class="space-y-6">
+                <div class="bg-white rounded-3xl p-8 border border-stone-200 shadow-sm text-center">
+                  <h3 class="text-xl font-bold mb-6">Qibla Direction</h3>
+                  <div class="relative w-48 h-48 mx-auto mb-6">
+                    <div class="absolute inset-0 border-4 border-stone-100 rounded-full"></div>
+                    <div id="qibla-compass" class="absolute inset-0 flex items-center justify-center transition-transform duration-1000">
+                      <div class="w-1 h-32 bg-emerald-600 rounded-full relative">
+                        <div class="absolute top-0 left-1/2 -translate-x-1/2 -translate-y-1/2 text-2xl">🕋</div>
+                      </div>
+                    </div>
+                  </div>
+                  <p class="text-sm text-stone-500">Estimated direction based on your location</p>
+                </div>
+
+                <!-- Digital Tasbeeh -->
+                <div class="bg-emerald-900 rounded-3xl p-8 text-white shadow-xl space-y-6 text-center">
+                  <h3 class="text-xl font-bold">Digital Tasbeeh</h3>
+                  <div id="tasbeeh-display" class="text-6xl font-mono font-bold py-4">00</div>
+                  <div class="flex justify-center gap-4">
+                    <button id="tasbeeh-reset" class="w-12 h-12 rounded-full bg-emerald-800 flex items-center justify-center hover:bg-emerald-700 transition-colors">🔄</button>
+                    <button id="tasbeeh-increment" class="flex-1 h-12 rounded-full bg-emerald-500 font-bold hover:bg-emerald-400 transition-colors shadow-lg active:scale-95">COUNT</button>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </section>
+
+          <!-- Zakat Calculator Section -->
+          <section id="section-zakat" class="content-section hidden space-y-6">
+            <h2 class="text-2xl font-bold text-stone-800">Zakat Calculator</h2>
+            <div class="bg-white rounded-3xl p-8 border border-stone-200 shadow-sm max-w-2xl mx-auto space-y-6">
+              <p class="text-sm text-stone-500">Calculate your Zakat based on your current assets. Nisab value is estimated.</p>
+              <div class="space-y-4">
+                <div>
+                  <label class="block text-sm font-medium text-stone-700 mb-1">Cash & Bank Balance</label>
+                  <input type="number" id="zakat-cash" placeholder="0.00" class="w-full px-4 py-2 rounded-xl border border-stone-200 focus:border-emerald-500 outline-none">
+                </div>
+                <div>
+                  <label class="block text-sm font-medium text-stone-700 mb-1">Gold & Silver Value</label>
+                  <input type="number" id="zakat-gold" placeholder="0.00" class="w-full px-4 py-2 rounded-xl border border-stone-200 focus:border-emerald-500 outline-none">
+                </div>
+                <div>
+                  <label class="block text-sm font-medium text-stone-700 mb-1">Investments & Shares</label>
+                  <input type="number" id="zakat-invest" placeholder="0.00" class="w-full px-4 py-2 rounded-xl border border-stone-200 focus:border-emerald-500 outline-none">
+                </div>
+                <div class="pt-4 border-t border-stone-100">
+                  <div class="flex justify-between items-center mb-4">
+                    <span class="font-bold text-stone-800">Total Zakat Payable:</span>
+                    <span id="zakat-result" class="text-2xl font-bold text-emerald-700">0.00</span>
+                  </div>
+                  <button id="calculate-zakat-btn" class="w-full py-3 bg-emerald-600 text-white rounded-xl font-bold hover:bg-emerald-700 transition-colors">Calculate</button>
+                </div>
+              </div>
+            </div>
+          </section>
+
+          <!-- Favorites Section -->
+          <section id="section-favorites" class="content-section hidden space-y-6">
+            <h2 class="text-2xl font-bold text-stone-800">Your Favorites</h2>
+            <div class="flex gap-4 border-b border-stone-200">
+              <button class="fav-tab active px-4 py-2 border-b-2 border-emerald-600 text-emerald-700 font-bold text-sm">Ayahs</button>
+              <button class="fav-tab px-4 py-2 text-stone-500 font-bold text-sm">Hadiths</button>
+              <button class="fav-tab px-4 py-2 text-stone-500 font-bold text-sm">Duas</button>
+            </div>
+            <div id="favorites-list-container" class="space-y-4">
+              <!-- Favorite items will be injected here -->
+              <div class="text-center py-20 text-stone-400">
+                <div class="text-4xl mb-2">⭐</div>
+                <p>No favorites yet. Start bookmarking to see them here!</p>
+              </div>
+            </div>
+          </section>
+
+          <!-- Settings Section -->
+          <section id="section-settings" class="content-section hidden space-y-8">
+            <h2 class="text-2xl font-bold text-stone-800">Settings</h2>
+            <div class="bg-white rounded-3xl p-8 border border-stone-200 shadow-sm space-y-8">
+              <!-- Appearance -->
+              <div>
+                <h3 class="font-bold text-stone-800 mb-4">Appearance</h3>
+                <div class="space-y-4">
+                  <div class="flex items-center justify-between">
+                    <div>
+                      <div class="font-medium">Dark Mode</div>
+                      <div class="text-xs text-stone-500">Reduce eye strain in low light</div>
+                    </div>
+                    <button id="settings-dark-mode" class="w-12 h-6 bg-stone-200 rounded-full relative transition-colors">
+                      <div class="dot absolute left-1 top-1 w-4 h-4 bg-white rounded-full transition-all"></div>
+                    </button>
+                  </div>
+                </div>
+              </div>
+              <!-- Typography -->
+              <div>
+                <h3 class="font-bold text-stone-800 mb-4">Typography</h3>
+                <div class="space-y-6">
+                  <div>
+                    <div class="flex justify-between mb-2">
+                      <span class="text-sm font-medium">Arabic Font Size</span>
+                      <span id="font-size-val" class="text-sm text-emerald-600 font-bold">28px</span>
+                    </div>
+                    <input type="range" id="font-size-slider" min="20" max="48" value="28" class="w-full h-1.5 bg-stone-100 rounded-lg appearance-none cursor-pointer accent-emerald-600">
+                  </div>
+                  <div>
+                    <span class="text-sm font-medium block mb-2">Arabic Font Style</span>
+                    <div class="grid grid-cols-2 gap-3">
+                      <button class="font-choice active p-3 rounded-xl border-2 border-emerald-600 bg-emerald-50 text-emerald-900 font-arabic text-xl">Amiri</button>
+                      <button class="font-choice p-3 rounded-xl border-2 border-stone-100 bg-stone-50 text-stone-800 font-serif text-xl">Traditional</button>
+                    </div>
+                  </div>
+                  <div class="flex items-center justify-between">
+                    <div>
+                      <div class="font-medium">Word-by-word Translation</div>
+                      <div class="text-xs text-stone-500">Show translation for each word (Simulated)</div>
+                    </div>
+                    <button id="settings-word-by-word" class="w-12 h-6 bg-stone-200 rounded-full relative transition-colors">
+                      <div class="dot absolute left-1 top-1 w-4 h-4 bg-white rounded-full transition-all"></div>
+                    </button>
+                  </div>
+                  <div class="flex items-center justify-between">
+                    <div>
+                      <div class="font-medium">Hafezi Reading Mode</div>
+                      <div class="text-xs text-stone-500">Traditional 15-line style (Indopak script)</div>
+                    </div>
+                    <button id="settings-hafezi-mode" class="w-12 h-6 bg-stone-200 rounded-full relative transition-colors">
+                      <div class="dot absolute left-1 top-1 w-4 h-4 bg-white rounded-full transition-all"></div>
+                    </button>
+                  </div>
+                </div>
+              </div>
+              <!-- Language -->
+              <div>
+                <h3 class="font-bold text-stone-800 mb-4">Translation Language</h3>
+                <div class="flex gap-3">
+                  <button class="lang-choice active px-6 py-2 rounded-full bg-emerald-600 text-white text-sm font-bold">English</button>
+                  <button class="lang-choice px-6 py-2 rounded-full bg-white border border-stone-200 text-stone-600 text-sm font-bold">Bangla</button>
+                </div>
+              </div>
+              <!-- Reciter -->
+              <div>
+                <h3 class="font-bold text-stone-800 mb-4">Audio Reciter</h3>
+                <select id="reciter-select" class="w-full px-4 py-2 rounded-xl border border-stone-200 focus:border-emerald-500 outline-none text-sm">
+                  <option value="ar.alafasy">Mishary Rashid Alafasy</option>
+                  <option value="ar.abdulsamad">Abdul Basit Abdus Samad</option>
+                  <option value="ar.minshawi">Mohamed Siddiq Al-Minshawi</option>
+                  <option value="ar.husary">Mahmoud Khalil Al-Husary</option>
+                </select>
+              </div>
+              <!-- Reading Modes -->
+              <div>
+                <h3 class="font-bold text-stone-800 mb-4">Reading Modes</h3>
+                <div class="space-y-4">
+                  <div class="flex items-center justify-between">
+                    <div>
+                      <div class="font-medium">Hafezi Reading Mode</div>
+                      <div class="text-xs text-stone-500">Traditional page-based continuous layout</div>
+                    </div>
+                    <label class="relative inline-flex items-center cursor-pointer">
+                      <input type="checkbox" id="settings-hafezi-mode" class="sr-only peer">
+                      <div class="w-11 h-6 bg-stone-200 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-emerald-600"></div>
+                    </label>
+                  </div>
+                  <div class="flex items-center justify-between">
+                    <div>
+                      <div class="font-medium">Word by Word</div>
+                      <div class="text-xs text-stone-500">Show translation for each word</div>
+                    </div>
+                    <label class="relative inline-flex items-center cursor-pointer">
+                      <input type="checkbox" id="settings-word-by-word" class="sr-only peer">
+                      <div class="w-11 h-6 bg-stone-200 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-emerald-600"></div>
+                    </label>
+                  </div>
+                </div>
+              </div>
+              <!-- Prayer Alerts -->
+              <div>
+                <h3 class="font-bold text-stone-800 mb-4">Prayer Alerts</h3>
+                <div class="space-y-6">
+                  <div class="flex items-center justify-between">
+                    <div>
+                      <div class="font-medium">Enable Alerts</div>
+                      <div class="text-xs text-stone-500">Get notified when it's time to pray</div>
+                    </div>
+                    <button id="settings-prayer-alerts" class="w-12 h-6 bg-stone-200 rounded-full relative transition-colors">
+                      <div class="dot absolute left-1 top-1 w-4 h-4 bg-white rounded-full transition-all"></div>
+                    </button>
+                  </div>
+                  <div>
+                    <label class="block text-sm font-medium text-stone-700 mb-2">Alert Sound</label>
+                    <select id="alert-sound-select" class="w-full px-4 py-2 rounded-xl border border-stone-200 focus:border-emerald-500 outline-none text-sm">
+                      <option value="beep">Standard Beep</option>
+                      <option value="chime">Gentle Chime</option>
+                      <option value="adhan-short">Short Adhan</option>
+                    </select>
+                  </div>
+                  <div>
+                    <label class="block text-sm font-medium text-stone-700 mb-2">Reminder Delay (Minutes Before)</label>
+                    <input type="number" id="alert-delay-input" min="0" max="60" value="0" class="w-full px-4 py-2 rounded-xl border border-stone-200 focus:border-emerald-500 outline-none text-sm">
+                  </div>
+                </div>
+              </div>
+              <!-- Location -->
+              <div>
+                <h3 class="font-bold text-stone-800 mb-4">Location & Prayer Times</h3>
+                <div class="space-y-4">
+                  <p class="text-xs text-stone-500">If auto-detection fails, you can set your city manually.</p>
+                  <div class="flex gap-2">
+                    <input type="text" id="manual-location-input" placeholder="Enter City (e.g. London)" class="flex-1 px-4 py-2 rounded-xl border border-stone-200 text-sm focus:outline-none focus:border-emerald-500">
+                    <button id="set-location-btn" class="px-4 py-2 bg-emerald-600 text-white rounded-xl text-sm font-bold hover:bg-emerald-700 transition-colors">Set</button>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </section>
+        </div>
+      </div>
+
+        <!-- Global Audio Player (Sticky Bottom) -->
+        <div id="global-audio-player" class="h-20 bg-white border-t border-stone-200 px-6 flex items-center gap-4 hidden">
+          <div class="flex items-center gap-3 min-w-0 flex-1">
+            <div class="w-10 h-10 bg-emerald-100 rounded-lg flex items-center justify-center text-emerald-600 flex-shrink-0">📖</div>
+            <div class="min-w-0">
+              <div id="audio-title" class="text-sm font-bold text-stone-800 truncate">Surah Al-Fatiha: 1</div>
+              <div id="audio-subtitle" class="text-xs text-stone-500 truncate">Mishary Rashid Alafasy</div>
+            </div>
+          </div>
+          <div class="flex flex-col items-center gap-1 flex-1 max-w-md">
+            <div class="flex items-center gap-6">
+              <button id="audio-prev" class="text-stone-400 hover:text-emerald-600">⏮</button>
+              <button id="audio-play-pause" class="w-10 h-10 bg-emerald-600 text-white rounded-full flex items-center justify-center hover:bg-emerald-700 shadow-md transition-all">▶</button>
+              <button id="audio-next" class="text-stone-400 hover:text-emerald-600">⏭</button>
+            </div>
+            <div class="w-full flex items-center gap-2">
+              <span id="audio-current-time" class="text-[10px] text-stone-400 font-mono">0:00</span>
+              <div class="flex-1 h-1 bg-stone-100 rounded-full relative cursor-pointer overflow-hidden">
+                <div id="audio-progress" class="absolute left-0 top-0 h-full bg-emerald-600" style="width: 0%"></div>
+              </div>
+              <span id="audio-duration" class="text-[10px] text-stone-400 font-mono">0:00</span>
+            </div>
+          </div>
+          <div class="flex items-center gap-4 flex-1 justify-end">
+            <button id="audio-repeat" class="text-stone-400 hover:text-emerald-600" title="Repeat Ayah">🔁</button>
+            <button id="audio-close" class="text-stone-400 hover:text-red-500">✕</button>
+          </div>
+          <audio id="main-audio-element"></audio>
+        </div>
+      </main>
+
+      <!-- Mobile Sidebar Overlay -->
+      <div id="sidebar-overlay" class="fixed inset-0 bg-black/50 z-40 hidden"></div>
+    </div>
+
+    <!-- Loading Overlay -->
+    <div id="loading-overlay" class="fixed inset-0 bg-white z-50 flex flex-col items-center justify-center transition-opacity duration-500">
+      <div class="w-16 h-16 border-4 border-emerald-100 border-t-emerald-600 rounded-full animate-spin mb-4"></div>
+      <p class="text-emerald-800 font-bold animate-pulse">Bismillah...</p>
+    </div>
+
+    <!-- Toast Notification -->
+    <div id="toast-container" class="fixed bottom-24 left-1/2 -translate-x-1/2 z-50 flex flex-col gap-2 pointer-events-none"></div>
+
+    <script type="module" src="/src/script.js"></script>
+  </body>
+</html>
+

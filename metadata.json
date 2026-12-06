@@ -1,0 +1,8 @@
+{
+  "name": "Al-Furqan: Modern Islamic Companion",
+  "description": "A comprehensive, modern Islamic application featuring Quran, Hadith, Dua, and Prayer tools with a beautiful, personalized experience.",
+  "requestFramePermissions": [
+    "geolocation"
+  ],
+  "majorCapabilities": []
+}
