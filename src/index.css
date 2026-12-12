@@ -254,19 +254,51 @@ body.dark {
     height: 40px;
   }
 
+  /* Android App Header & Bars */
   .header-glass {
-    @apply sticky top-0 z-30 bg-white/80 backdrop-blur-md border-b border-stone-200/50 transition-all duration-300;
+    @apply sticky top-0 z-30 bg-white/90 dark:bg-stone-900/90 backdrop-blur-xl border-b border-stone-200/60 dark:border-stone-800 transition-all duration-300;
+    padding-top: env(safe-area-inset-top, 0px);
+  }
+
+  .android-bottom-bar {
+    padding-bottom: max(env(safe-area-inset-bottom, 0px), 8px);
   }
 
   /* Responsive Spacing */
   .section-container {
-    @apply max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8 lg:py-10;
+    @apply max-w-7xl mx-auto px-3 sm:px-6 lg:px-8 py-4 sm:py-6 lg:py-8;
+    padding-bottom: 96px; /* space for bottom nav bar */
   }
 
-  /* Interactive Elements */
+  /* Interactive Elements with Android Haptic Feel */
   .btn-touch {
-    @apply min-h-[44px] min-w-[44px] flex items-center justify-center;
+    @apply min-h-[48px] min-w-[48px] flex items-center justify-center;
     touch-action: manipulation;
+    -webkit-tap-highlight-color: transparent;
+    user-select: none;
+  }
+
+  /* Material 3 Bottom Nav Item */
+  .android-nav-tab {
+    @apply flex-1 flex flex-col items-center justify-center py-1 transition-all relative;
+    -webkit-tap-highlight-color: transparent;
+    user-select: none;
+  }
+
+  .android-nav-tab .nav-icon-pill {
+    @apply w-14 h-8 rounded-full flex items-center justify-center text-lg transition-all duration-200;
+  }
+
+  .android-nav-tab.active .nav-icon-pill {
+    @apply bg-emerald-100 text-emerald-800 dark:bg-emerald-950 dark:text-emerald-300 font-bold scale-110 shadow-sm;
+  }
+
+  .android-nav-tab.active span.nav-label {
+    @apply text-emerald-700 dark:text-emerald-400 font-bold scale-105;
+  }
+
+  .android-nav-tab:not(.active) .nav-icon-pill {
+    @apply text-stone-500 dark:text-stone-400;
   }
 
   /* Focus and Active States */
@@ -278,10 +310,52 @@ body.dark {
   .active-nav-item {
     @apply bg-emerald-600 text-white shadow-lg shadow-emerald-500/20;
   }
+
+  /* Islamic Gradient Card */
+  .islamic-hero-gradient {
+    background: linear-gradient(135deg, #064e3b 0%, #065f46 45%, #047857 100%);
+    box-shadow: 0 16px 32px -8px rgba(6, 78, 59, 0.25);
+  }
+
+  .dark .islamic-hero-gradient {
+    background: linear-gradient(135deg, #022c22 0%, #064e3b 60%, #065f46 100%);
+    box-shadow: 0 16px 32px -8px rgba(0, 0, 0, 0.5);
+  }
+
+  /* Tasbih Big Button */
+  .tasbih-btn {
+    box-shadow: 0 12px 30px rgba(5, 150, 105, 0.35), inset 0 2px 4px rgba(255, 255, 255, 0.2);
+    transition: all 0.15s cubic-bezier(0.4, 0, 0.2, 1);
+  }
+
+  .tasbih-btn:active {
+    transform: scale(0.94);
+    box-shadow: 0 6px 16px rgba(5, 150, 105, 0.25), inset 0 4px 8px rgba(0, 0, 0, 0.2);
+  }
+
+  /* Compass Dial */
+  .compass-dial {
+    background: radial-gradient(circle at center, #ffffff 0%, #f9fafb 70%, #f3f4f6 100%);
+    box-shadow: 0 12px 30px rgba(0, 0, 0, 0.08), inset 0 0 12px rgba(0, 0, 0, 0.04);
+  }
+
+  .dark .compass-dial {
+    background: radial-gradient(circle at center, #1c1917 0%, #171412 70%, #0c0a09 100%);
+    box-shadow: 0 12px 30px rgba(0, 0, 0, 0.4), inset 0 0 12px rgba(255, 255, 255, 0.05);
+  }
+
+  /* Horizontal Snap Carousel */
+  .horizontal-snap {
+    scroll-snap-type: x mandatory;
+    -webkit-overflow-scrolling: touch;
+  }
+  .horizontal-snap > * {
+    scroll-snap-align: start;
+  }
 }
 
 /* Sidebar Responsive Logic */
-@media (max-width: 768px) {
+@media (max-width: 1024px) {
   #sidebar {
     position: fixed;
     top: 0;
@@ -299,49 +373,23 @@ body.dark {
   }
 }
 
-/* Audio Player Responsive */
-@media (max-width: 640px) {
-  #global-audio-player {
-    height: auto;
-    padding: 1rem;
-    flex-wrap: wrap;
-    gap: 0.5rem;
-  }
-  
-  #global-audio-player > div:first-child {
-    flex: 0 0 100%;
-    margin-bottom: 0.5rem;
-  }
-  
-  #global-audio-player > div:nth-child(2) {
-    flex: 1 1 auto;
-    max-width: none;
-  }
-  
-  #global-audio-player > div:last-child {
-    flex: 0 0 auto;
-  }
-
-  .font-arabic {
-    font-size: 1.25em !important;
-  }
-
-  .hafezi-ayah {
-    font-size: 1.25em !important;
-  }
+/* Audio Player Floating Android Bar */
+#global-audio-player {
+  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
 }
 
 /* Animations */
 @keyframes fadeIn {
-  from { opacity: 0; transform: translateY(10px); }
+  from { opacity: 0; transform: translateY(8px); }
   to { opacity: 1; transform: translateY(0); }
 }
 
 .content-section:not(.hidden) {
-  animation: fadeIn 0.4s ease forwards;
+  animation: fadeIn 0.3s ease forwards;
 }
 
 /* Reading Progress Bar */
 #goal-bar {
-  transition: width 1s cubic-bezier(0.4, 0, 0.2, 1);
+  transition: width 0.8s cubic-bezier(0.4, 0, 0.2, 1);
 }
+

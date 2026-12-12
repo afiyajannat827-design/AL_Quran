@@ -119,7 +119,7 @@ async function init() {
       console.log('Attempting geolocation...');
       const pos = await getPosition();
       await fetchPrayerTimes(pos.coords.latitude, pos.coords.longitude);
-      updateLocationStatus('Auto-detected', 'emerald');
+      updateLocationStatus('📍 বর্তমান অবস্থান (GPS)', 'emerald');
     } catch (err) {
       console.warn('Geolocation failed:', err);
       console.log('Trying IP fallback...');
@@ -139,14 +139,14 @@ async function init() {
           const lat = ipData.latitude || ipData.lat;
           const lon = ipData.longitude || ipData.lng;
           await fetchPrayerTimes(lat, lon);
-          updateLocationStatus(`IP-based: ${ipData.city || 'Detected'}`, 'blue');
+          updateLocationStatus(`📍 ${ipData.city || 'শনাক্তকৃত অবস্থান'}`, 'blue');
         } else {
           throw new Error('IP location failed');
         }
       } catch (ipErr) {
         console.warn('All location methods failed, using default (Dhaka).');
         await fetchPrayerTimes(); // Default
-        updateLocationStatus('Default: Dhaka', 'amber');
+        updateLocationStatus('📍 ঢাকা, বাংলাদেশ (ডিফল্ট)', 'amber');
       }
     }
 
@@ -280,14 +280,20 @@ async function fetchPrayerTimes(latitude = 23.8103, longitude = 90.4125) {
 function navigateTo(sectionId) {
   state.currentSection = sectionId;
   
-  // Update UI
-  elements.sections.forEach(section => {
+  // Update UI for all sections
+  document.querySelectorAll('.content-section').forEach(section => {
     section.classList.toggle('hidden', section.id !== `section-${sectionId}`);
   });
   
-  elements.navItems.forEach(item => {
+  // Update all nav items (sidebar + bottom nav)
+  document.querySelectorAll('.nav-item, .android-nav-tab').forEach(item => {
     item.classList.toggle('active', item.dataset.section === sectionId);
   });
+
+  // Close more action sheet and mobile sidebar
+  closeMoreSheet();
+  elements.sidebar?.classList.remove('open');
+  elements.sidebarOverlay?.classList.add('hidden');
 
   // Clear search inputs
   if (elements.globalSearch) elements.globalSearch.value = '';
@@ -304,22 +310,54 @@ function navigateTo(sectionId) {
   if (sectionId === 'hafezi') {
     renderHafeziPage(currentHafeziPage);
   }
+  if (sectionId === 'tasbih') {
+    renderTasbihUI();
+  }
+  if (sectionId === 'qibla') {
+    renderQiblaUI();
+  }
 
   // Scroll to top
   elements.contentViewport?.scrollTo({ top: 0, behavior: 'smooth' });
 }
 
+function openMoreSheet() {
+  const sheet = document.getElementById('more-bottom-sheet');
+  const overlay = document.getElementById('more-sheet-overlay');
+  if (sheet && overlay) {
+    overlay.classList.remove('hidden');
+    sheet.classList.remove('translate-y-full');
+  }
+}
+
+function closeMoreSheet() {
+  const sheet = document.getElementById('more-bottom-sheet');
+  const overlay = document.getElementById('more-sheet-overlay');
+  if (sheet && overlay) {
+    sheet.classList.add('translate-y-full');
+    overlay.classList.add('hidden');
+  }
+}
+
 // --- Event Listeners ---
 function setupEventListeners() {
-  // Navigation
-  document.querySelectorAll('[data-section]').forEach(btn => {
-    btn.addEventListener('click', () => {
+  // Navigation for all data-section buttons
+  document.addEventListener('click', (e) => {
+    const btn = e.target.closest('[data-section]');
+    if (btn && btn.dataset.section) {
+      e.preventDefault();
+      if (navigator.vibrate) navigator.vibrate(15);
       navigateTo(btn.dataset.section);
-      // Close mobile menu if open
-      elements.sidebar?.classList.remove('open');
-      elements.sidebarOverlay?.classList.add('hidden');
-    });
+    }
   });
+
+  // More Sheet Controls
+  document.getElementById('btn-open-more-sheet')?.addEventListener('click', () => {
+    if (navigator.vibrate) navigator.vibrate(15);
+    openMoreSheet();
+  });
+  document.getElementById('close-more-sheet')?.addEventListener('click', closeMoreSheet);
+  document.getElementById('more-sheet-overlay')?.addEventListener('click', closeMoreSheet);
 
   // Sidebar Hafezi Direct Link
   document.getElementById('nav-hafezi-quran')?.addEventListener('click', (e) => {
@@ -428,6 +466,114 @@ function setupEventListeners() {
     elements.audioPlayer?.classList.add('hidden');
     state.audio.isPlaying = false;
     elements.mainAudio?.pause();
+  });
+
+  // Dedicated Tasbih Controls
+  document.getElementById('tasbih-main-tap-btn')?.addEventListener('click', handleTasbihTap);
+  document.getElementById('tasbih-reset-btn')?.addEventListener('click', () => {
+    tasbihState.count = 0;
+    localStorage.setItem('tasbih_count', '0');
+    renderTasbihUI();
+    showToast('কাউন্টার রিসেট করা হয়েছে।');
+  });
+
+  document.querySelectorAll('.tasbih-preset-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      document.querySelectorAll('.tasbih-preset-btn').forEach(b => {
+        b.classList.remove('active', 'bg-emerald-600', 'text-white', 'shadow-sm');
+        b.classList.add('bg-white', 'dark:bg-stone-800', 'text-stone-700', 'dark:text-stone-200');
+      });
+      btn.classList.add('active', 'bg-emerald-600', 'text-white', 'shadow-sm');
+      btn.classList.remove('bg-white', 'dark:bg-stone-800', 'text-stone-700', 'dark:text-stone-200');
+
+      tasbihState.dhikrArabic = btn.dataset.dhikr;
+      tasbihState.dhikrMeaning = btn.dataset.meaning;
+      tasbihState.target = parseInt(btn.dataset.target) || 33;
+      tasbihState.count = 0;
+
+      localStorage.setItem('tasbih_dhikr_ar', tasbihState.dhikrArabic);
+      localStorage.setItem('tasbih_dhikr_bn', tasbihState.dhikrMeaning);
+      localStorage.setItem('tasbih_target', tasbihState.target);
+      localStorage.setItem('tasbih_count', '0');
+
+      renderTasbihUI();
+    });
+  });
+
+  document.getElementById('tasbih-sound-toggle')?.addEventListener('click', () => {
+    tasbihState.sound = !tasbihState.sound;
+    localStorage.setItem('tasbih_sound', tasbihState.sound);
+    renderTasbihUI();
+    showToast(tasbihState.sound ? 'শব্দ চালু করা হয়েছে' : 'শব্দ বন্ধ করা হয়েছে');
+  });
+
+  document.getElementById('tasbih-vibrate-toggle')?.addEventListener('click', () => {
+    tasbihState.vibrate = !tasbihState.vibrate;
+    localStorage.setItem('tasbih_vibrate', tasbihState.vibrate);
+    renderTasbihUI();
+    showToast(tasbihState.vibrate ? 'ভাইব্রেশন চালু করা হয়েছে' : 'ভাইব্রেশন বন্ধ করা হয়েছে');
+  });
+
+  // Dedicated Qibla Controls
+  document.getElementById('qibla-manual-slider')?.addEventListener('input', (e) => {
+    const val = parseInt(e.target.value) || 0;
+    const dial = document.getElementById('qibla-compass-dial');
+    if (dial) dial.style.transform = `rotate(${-val}deg)`;
+  });
+
+  // Device orientation for real compass
+  if (typeof window !== 'undefined' && window.DeviceOrientationEvent) {
+    window.addEventListener('deviceorientation', (e) => {
+      let heading = e.webkitCompassHeading || (360 - e.alpha);
+      if (heading != null && !isNaN(heading)) {
+        const dial = document.getElementById('qibla-compass-dial');
+        if (dial) dial.style.transform = `rotate(${-heading}deg)`;
+      }
+    });
+  }
+
+  // Search Bar Modal Controls
+  const searchBar = document.getElementById('quick-search-bar');
+  const searchInput = document.getElementById('global-search');
+  document.getElementById('search-modal-trigger')?.addEventListener('click', () => {
+    if (searchBar) {
+      searchBar.classList.toggle('hidden');
+      if (!searchBar.classList.contains('hidden')) {
+        searchInput?.focus();
+      }
+    }
+  });
+  document.getElementById('close-search-btn')?.addEventListener('click', () => {
+    if (searchBar) searchBar.classList.add('hidden');
+    if (searchInput) searchInput.value = '';
+    handleSearch('');
+  });
+
+  // Daily Ayah Audio Play
+  document.getElementById('daily-ayah-play')?.addEventListener('click', () => {
+    playAyah(1, 1);
+  });
+
+  // Hero Continue Reading Button
+  document.getElementById('hero-continue-btn')?.addEventListener('click', (e) => {
+    e.stopPropagation();
+    openSurah(state.lastRead.surahId);
+  });
+
+  // Surah Settings Button
+  document.getElementById('surah-settings-btn')?.addEventListener('click', () => {
+    navigateTo('settings');
+  });
+
+  // Audio Seekbar Tap to Seek
+  const audioProgressContainer = elements.audioProgress?.parentElement;
+  audioProgressContainer?.addEventListener('click', (e) => {
+    const rect = audioProgressContainer.getBoundingClientRect();
+    const clickX = e.clientX - rect.left;
+    const pct = Math.max(0, Math.min(1, clickX / rect.width));
+    if (elements.mainAudio && !isNaN(elements.mainAudio.duration)) {
+      elements.mainAudio.currentTime = pct * elements.mainAudio.duration;
+    }
   });
 
   // Back button in Surah Detail
@@ -555,12 +701,17 @@ function setupEventListeners() {
 
   // Zakat Calculator
   document.getElementById('calculate-zakat-btn')?.addEventListener('click', () => {
-    const cash = parseFloat(document.getElementById('zakat-cash').value) || 0;
-    const gold = parseFloat(document.getElementById('zakat-gold').value) || 0;
-    const invest = parseFloat(document.getElementById('zakat-invest').value) || 0;
+    const cash = parseFloat(document.getElementById('zakat-cash')?.value) || 0;
+    const gold = parseFloat(document.getElementById('zakat-gold')?.value) || 0;
+    const invest = parseFloat(document.getElementById('zakat-invest')?.value) || 0;
     const total = cash + gold + invest;
     const zakat = total * 0.025;
-    document.getElementById('zakat-result').textContent = zakat.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+    const resultFormatted = '৳ ' + zakat.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+    const resultEl = document.getElementById('zakat-result');
+    if (resultEl) {
+      resultEl.textContent = resultFormatted;
+    }
+    showToast(`মোট প্রদেয় যাকাত: ${resultFormatted}`);
   });
 
   // Juz/Surah View Toggle
@@ -697,49 +848,71 @@ function updateLocationStatus(text, color) {
   const statusEl = document.getElementById('location-status');
   if (statusEl) {
     statusEl.textContent = text;
-    statusEl.className = `text-[10px] font-bold px-2 py-0.5 rounded-full bg-${color}-50 text-${color}-600 border border-${color}-100`;
+    statusEl.className = 'text-[10px] font-bold px-2.5 py-1.5 rounded-xl bg-white/20 text-white border border-white/20 tracking-wider backdrop-blur-sm shadow-sm';
   }
 }
 
 // --- Rendering Functions ---
 
+const PRAYER_NAMES_BN = {
+  Fajr: 'ফজর',
+  Sunrise: 'সূর্যোদয়',
+  Dhuhr: 'যোহর',
+  Asr: 'আসর',
+  Maghrib: 'মাগরিব',
+  Isha: 'ইশা'
+};
+
 function renderDashboard() {
   if (!state.prayerData) return;
   
   const miniPrayer = document.getElementById('mini-prayer-times');
-  miniPrayer.innerHTML = '';
-  
-  const times = state.prayerData.times;
-  const now = new Date();
-  const currentTime = now.getHours() * 60 + now.getMinutes();
-  
-  let nextPrayerName = 'Fajr';
-  let minDiff = Infinity;
-
-  Object.entries(times).forEach(([name, time]) => {
-    const [hours, minutes] = time.split(':').map(Number);
-    const prayerTime = hours * 60 + minutes;
-    let diff = prayerTime - currentTime;
+  if (miniPrayer) {
+    miniPrayer.innerHTML = '';
     
-    if (diff > 0 && diff < minDiff) {
-      minDiff = diff;
-      nextPrayerName = name;
-    }
-  });
+    const times = state.prayerData.times;
+    const now = new Date();
+    const currentTime = now.getHours() * 60 + now.getMinutes();
+    
+    let nextPrayerName = 'Fajr';
+    let minDiff = Infinity;
 
-  Object.entries(times).forEach(([name, time]) => {
-    const isNext = name === nextPrayerName;
-    const div = document.createElement('div');
-    div.className = `flex justify-between items-center p-2 rounded-xl ${isNext ? 'bg-emerald-50 border border-emerald-100' : ''}`;
-    div.innerHTML = `
-      <span class="text-sm font-medium ${isNext ? 'text-emerald-900' : 'text-stone-600'}">${name}</span>
-      <span class="text-sm font-bold ${isNext ? 'text-emerald-700' : 'text-stone-800'}">${format12h(time)}</span>
-    `;
-    miniPrayer.appendChild(div);
-  });
+    Object.entries(times).forEach(([name, time]) => {
+      const [hours, minutes] = time.split(':').map(Number);
+      const prayerTime = hours * 60 + minutes;
+      let diff = prayerTime - currentTime;
+      
+      if (diff > 0 && diff < minDiff) {
+        minDiff = diff;
+        nextPrayerName = name;
+      }
+    });
 
-  // Update Last Read text
+    Object.entries(times).forEach(([name, time]) => {
+      const isNext = name === nextPrayerName;
+      const card = document.createElement('div');
+      card.className = `flex-shrink-0 w-28 p-3 rounded-2xl ${isNext ? 'bg-gradient-to-b from-emerald-600 to-teal-700 text-white shadow-lg shadow-emerald-700/25 ring-2 ring-emerald-400' : 'bg-white dark:bg-stone-900 border border-stone-200/70 dark:border-stone-800 text-stone-700 dark:text-stone-300'} text-center space-y-1 transition-all active:scale-95 cursor-pointer`;
+      card.onclick = () => navigateTo('prayer');
+      card.innerHTML = `
+        <div class="text-xl">${getPrayerIcon(name)}</div>
+        <div class="text-xs font-bold">${PRAYER_NAMES_BN[name] || name}</div>
+        <div class="text-xs font-black ${isNext ? 'text-white' : 'text-emerald-700 dark:text-emerald-400'}">${format12h(time)}</div>
+        ${isNext ? '<div class="text-[9px] font-black uppercase tracking-wider bg-white/20 py-0.5 rounded-full mt-1">পরবর্তী</div>' : ''}
+      `;
+      miniPrayer.appendChild(card);
+    });
+  }
+
+  // Live Next Prayer Countdown
+  updateNextPrayerCountdown();
+
+  // Update Last Read text in hero card & header
+  const heroLastRead = document.getElementById('hero-last-read-label');
+  if (heroLastRead) heroLastRead.textContent = state.lastRead.surahName;
   if (elements.jumpToLastBtn) elements.jumpToLastBtn.textContent = state.lastRead.surahName;
+
+  // Update Reading Progress on Dashboard
+  renderReadingProgress();
 
   // Update Prayer Alert UI
   if (elements.prayerAlertToggle) {
@@ -751,11 +924,53 @@ function renderDashboard() {
   if (elements.alertSoundSelect) elements.alertSoundSelect.value = state.settings.prayerAlerts.sound;
   if (elements.alertDelayInput) elements.alertDelayInput.value = state.settings.prayerAlerts.delay;
 
-  // Render Daily Ayah (Real Random Ayah)
+  // Render Daily Ayah & Hadith
   renderDailyAyah();
-
-  // Render Daily Hadith (Random)
   renderDailyHadith();
+}
+
+function updateNextPrayerCountdown() {
+  const countdownEl = document.getElementById('hero-countdown-text');
+  if (!countdownEl || !state.prayerData?.times) return;
+
+  const times = state.prayerData.times;
+  const now = new Date();
+  const currentSec = now.getHours() * 3600 + now.getMinutes() * 60 + now.getSeconds();
+
+  let nextPrayer = null;
+  let minDiffSec = Infinity;
+
+  Object.entries(times).forEach(([name, time]) => {
+    const [h, m] = time.split(':').map(Number);
+    const prayerSec = h * 3600 + m * 60;
+    const diff = prayerSec - currentSec;
+    if (diff > 0 && diff < minDiffSec) {
+      minDiffSec = diff;
+      nextPrayer = { name, time, diff };
+    }
+  });
+
+  // If after Isha, next prayer is Fajr tomorrow
+  if (!nextPrayer && times.Fajr) {
+    const [h, m] = times.Fajr.split(':').map(Number);
+    const fajrSecTomorrow = 24 * 3600 + (h * 3600 + m * 60);
+    const diff = fajrSecTomorrow - currentSec;
+    nextPrayer = { name: 'Fajr', time: times.Fajr, diff };
+  }
+
+  if (nextPrayer) {
+    const hours = Math.floor(nextPrayer.diff / 3600);
+    const minutes = Math.floor((nextPrayer.diff % 3600) / 60);
+    const seconds = nextPrayer.diff % 60;
+    const bnName = PRAYER_NAMES_BN[nextPrayer.name] || nextPrayer.name;
+    const formattedTime = format12h(nextPrayer.time);
+    
+    let timeStr = '';
+    if (hours > 0) timeStr += `${hours} ঘ: `;
+    timeStr += `${minutes} মি: ${seconds} সে:`;
+
+    countdownEl.textContent = `পরবর্তী: ${bnName} (${formattedTime}) • বাকি ${timeStr}`;
+  }
 }
 
 function updateQiblaCompass() {
@@ -763,6 +978,117 @@ function updateQiblaCompass() {
   if (compass && state.prayerData) {
     compass.style.transform = `rotate(${state.prayerData.qibla_angle}deg)`;
   }
+  renderQiblaUI();
+}
+
+// --- Digital Tasbih State & Logic ---
+const tasbihState = {
+  count: parseInt(localStorage.getItem('tasbih_count')) || 0,
+  target: parseInt(localStorage.getItem('tasbih_target')) || 33,
+  lap: parseInt(localStorage.getItem('tasbih_lap')) || 0,
+  total: parseInt(localStorage.getItem('tasbih_total')) || 0,
+  dhikrArabic: localStorage.getItem('tasbih_dhikr_ar') || 'سُبْحَانَ اللَّهِ',
+  dhikrMeaning: localStorage.getItem('tasbih_dhikr_bn') || 'সুবহানাল্লাহ (আল্লাহ অতি পবিত্র)',
+  sound: localStorage.getItem('tasbih_sound') !== 'false',
+  vibrate: localStorage.getItem('tasbih_vibrate') !== 'false'
+};
+
+function renderTasbihUI() {
+  const countEl = document.getElementById('tasbih-count-num');
+  const targetEl = document.getElementById('tasbih-target-num');
+  const lapEl = document.getElementById('tasbih-lap-num');
+  const totalEl = document.getElementById('tasbih-total-num');
+  const arabicEl = document.getElementById('tasbih-current-arabic');
+  const meaningEl = document.getElementById('tasbih-current-meaning');
+  const circleEl = document.getElementById('tasbih-progress-circle');
+
+  if (countEl) countEl.textContent = tasbihState.count;
+  if (targetEl) targetEl.textContent = tasbihState.target === 0 ? 'অসীম' : tasbihState.target;
+  if (lapEl) lapEl.textContent = tasbihState.lap;
+  if (totalEl) totalEl.textContent = tasbihState.total;
+  if (arabicEl) arabicEl.textContent = tasbihState.dhikrArabic;
+  if (meaningEl) meaningEl.textContent = tasbihState.dhikrMeaning;
+
+  // Progress circle
+  if (circleEl) {
+    const circumference = 276.46;
+    if (tasbihState.target > 0) {
+      const progress = Math.min(1, tasbihState.count / tasbihState.target);
+      circleEl.style.strokeDashoffset = circumference - (circumference * progress);
+    } else {
+      circleEl.style.strokeDashoffset = '0';
+    }
+  }
+
+  // Sound & Vibrate toggle icons
+  const soundIcon = document.getElementById('tasbih-sound-icon');
+  if (soundIcon) soundIcon.textContent = tasbihState.sound ? '🔊' : '🔇';
+  const vibrateIcon = document.getElementById('tasbih-vibrate-icon');
+  if (vibrateIcon) vibrateIcon.textContent = tasbihState.vibrate ? '📳' : '📴';
+}
+
+function handleTasbihTap() {
+  tasbihState.count++;
+  tasbihState.total++;
+
+  if (tasbihState.vibrate && navigator.vibrate) {
+    navigator.vibrate(35);
+  }
+
+  if (tasbihState.sound) {
+    playBeepSound();
+  }
+
+  if (tasbihState.target > 0 && tasbihState.count >= tasbihState.target) {
+    tasbihState.lap++;
+    tasbihState.count = 0;
+    if (tasbihState.vibrate && navigator.vibrate) {
+      navigator.vibrate([60, 40, 60]);
+    }
+    showToast('মাশাআল্লাহ! ১টি পূর্ণ চক্র সম্পন্ন হয়েছে।');
+  }
+
+  localStorage.setItem('tasbih_count', tasbihState.count);
+  localStorage.setItem('tasbih_lap', tasbihState.lap);
+  localStorage.setItem('tasbih_total', tasbihState.total);
+
+  renderTasbihUI();
+}
+
+function playBeepSound() {
+  try {
+    const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+    const osc = audioCtx.createOscillator();
+    const gain = audioCtx.createGain();
+    osc.connect(gain);
+    gain.connect(audioCtx.destination);
+    osc.type = 'sine';
+    osc.frequency.setValueAtTime(650, audioCtx.currentTime);
+    gain.gain.setValueAtTime(0.12, audioCtx.currentTime);
+    gain.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + 0.04);
+    osc.start();
+    osc.stop(audioCtx.currentTime + 0.04);
+  } catch (e) {}
+}
+
+// --- Dedicated Qibla Compass Logic ---
+function renderQiblaUI() {
+  if (!state.prayerData) return;
+  const angle = Math.round(state.prayerData.qibla_angle || 262);
+  const angleDisplay = document.getElementById('qibla-angle-display');
+  if (angleDisplay) {
+    angleDisplay.textContent = `${angle}° ${getCompassDirection(angle)}`;
+  }
+  const needle = document.getElementById('qibla-needle');
+  if (needle) {
+    needle.style.transform = `rotate(${angle}deg)`;
+  }
+}
+
+function getCompassDirection(deg) {
+  const directions = ['N', 'NNE', 'NE', 'ENE', 'E', 'ESE', 'SE', 'SSE', 'S', 'SSW', 'SW', 'WSW', 'W', 'WNW', 'NW', 'NNW'];
+  const index = Math.round(deg / 22.5) % 16;
+  return directions[index];
 }
 
 async function renderHijriDate() {
@@ -1332,7 +1658,22 @@ window.playAyah = async function(surahId, ayahId) {
 
   state.audio.currentAyah = { surahId, ayahId };
   elements.mainAudio.src = realAudioUrl;
-  elements.audioTitle.textContent = `Surah ${surahId}: Ayah ${ayahId}`;
+  
+  const surah = state.quranData?.surahs?.find(s => s.number === Number(surahId));
+  const surahTitle = surah ? `${surah.englishName} (${surah.name})` : `সূরা ${surahId}`;
+  elements.audioTitle.textContent = `${surahTitle} • আয়াত ${ayahId}`;
+
+  const reciterNames = {
+    'ar.alafasy': 'মিশারী রশিদ আলাফাসী',
+    'ar.abdulsamad': 'আব্দুল বাসিত আব্দুস সামাদ',
+    'ar.minshawi': 'মুহাম্মদ সিদ্দিক আল-মিনশাবি',
+    'ar.husary': 'মাহমুদ খলিল আল-হুসারী'
+  };
+  const subtitleEl = document.getElementById('audio-subtitle');
+  if (subtitleEl) {
+    subtitleEl.textContent = reciterNames[state.settings.reciter] || state.settings.reciter;
+  }
+
   elements.audioPlayer.classList.remove('hidden');
   
   try {
@@ -1396,12 +1737,17 @@ function toggleAudio() {
 }
 
 function updateAudioProgress() {
-  const progress = (elements.mainAudio.currentTime / elements.mainAudio.duration) * 100;
-  elements.audioProgress.style.width = `${progress}%`;
+  const duration = elements.mainAudio.duration;
+  const current = elements.mainAudio.currentTime;
+  const progress = duration && !isNaN(duration) ? (current / duration) * 100 : 0;
+  if (elements.audioProgress) {
+    elements.audioProgress.style.width = `${progress}%`;
+  }
   
-  // Update time displays (simplified)
-  document.getElementById('audio-current-time').textContent = formatTime(elements.mainAudio.currentTime);
-  document.getElementById('audio-duration').textContent = formatTime(elements.mainAudio.duration);
+  const currEl = document.getElementById('audio-current-time');
+  const durEl = document.getElementById('audio-duration');
+  if (currEl) currEl.textContent = formatTime(current);
+  if (durEl) durEl.textContent = formatTime(duration);
 }
 
 function formatTime(seconds) {
@@ -1764,8 +2110,9 @@ window.renderFavorites = function renderFavorites(type = 'ayahs') {
   if (!favs || favs.length === 0) {
     container.innerHTML = `
       <div class="text-center py-20 text-stone-400">
-        <div class="text-4xl mb-2">⭐</div>
-        <p>No favorite ${type} yet. Start bookmarking to see them here!</p>
+        <div class="text-5xl mb-3">⭐</div>
+        <p class="font-bold text-stone-500">কোনো বুকমার্ক পাওয়া যায়নি</p>
+        <p class="text-xs text-stone-400 mt-1">কুরআন, হাদিস বা দু'আ বুকমার্ক করতে ⭐ আইকনে ক্লিক করুন।</p>
       </div>
     `;
     return;
@@ -1773,34 +2120,44 @@ window.renderFavorites = function renderFavorites(type = 'ayahs') {
 
   favs.forEach(item => {
     const card = document.createElement('div');
-    card.className = 'bg-white p-6 rounded-2xl border border-stone-200 shadow-sm';
+    card.className = 'bg-white dark:bg-stone-900 p-5 sm:p-6 rounded-3xl border border-stone-200/70 dark:border-stone-800 shadow-sm space-y-3';
     
     if (type === 'ayahs') {
       card.innerHTML = `
-        <div class="flex justify-between mb-4">
-          <span class="text-xs font-bold text-emerald-600">${item.surahName}: ${item.ayahId}</span>
-          <button onclick="toggleFavorite('ayahs', ${item.surahId}, ${item.ayahId}); renderFavorites('ayahs')">✕</button>
+        <div class="flex justify-between items-center pb-2 border-b border-stone-100 dark:border-stone-800">
+          <span class="text-xs font-bold text-emerald-700 dark:text-emerald-400 bg-emerald-50 dark:bg-emerald-950/60 px-3 py-1 rounded-full">${item.surahName}: ${item.ayahId}</span>
+          <div class="flex items-center gap-2">
+            <button class="px-3 py-1 bg-emerald-600 text-white rounded-xl text-xs font-bold active:scale-95 transition-all flex items-center gap-1 shadow-sm" onclick="playAyah(${item.surahId}, ${item.ayahId})">▶ শুনুন</button>
+            <button class="text-xs text-stone-400 hover:text-stone-600 px-2 py-1" onclick="copyAyah('${item.text.replace(/'/g, "\\'")}')">📋 কপি</button>
+            <button class="w-7 h-7 rounded-full bg-stone-100 dark:bg-stone-800 text-stone-400 hover:text-red-600 flex items-center justify-center text-xs" onclick="toggleFavorite('ayahs', ${item.surahId}, ${item.ayahId}); renderFavorites('ayahs')">✕</button>
+          </div>
         </div>
-        <p class="text-2xl font-arabic text-right mb-2" dir="rtl">${item.text}</p>
-        <p class="text-sm text-stone-600">${item.translation}</p>
+        <p class="text-2xl font-arabic text-right text-stone-800 dark:text-stone-100 leading-relaxed" dir="rtl">${item.text}</p>
+        <p class="text-sm text-stone-600 dark:text-stone-300">${item.translation}</p>
       `;
     } else if (type === 'hadiths') {
       card.innerHTML = `
-        <div class="flex justify-between mb-4">
-          <span class="text-xs font-bold text-emerald-600">${item.reference}</span>
-          <button onclick="toggleFavorite('hadiths', ${item.id}); renderFavorites('hadiths')">✕</button>
+        <div class="flex justify-between items-center pb-2 border-b border-stone-100 dark:border-stone-800">
+          <span class="text-xs font-bold text-emerald-700 dark:text-emerald-400 bg-emerald-50 dark:bg-emerald-950/60 px-3 py-1 rounded-full">${item.reference}</span>
+          <div class="flex items-center gap-2">
+            <button class="text-xs text-stone-400 hover:text-stone-600 px-2 py-1" onclick="copyAyah('${(item.text_bn || item.text_en).replace(/'/g, "\\'")}')">📋 কপি</button>
+            <button class="w-7 h-7 rounded-full bg-stone-100 dark:bg-stone-800 text-stone-400 hover:text-red-600 flex items-center justify-center text-xs" onclick="toggleFavorite('hadiths', ${item.id}); renderFavorites('hadiths')">✕</button>
+          </div>
         </div>
-        <p class="text-xl font-arabic text-right mb-2" dir="rtl">${item.text_ar}</p>
-        <p class="text-stone-600 italic">"${state.settings.language === 'English' ? item.text_en : item.text_bn}"</p>
+        <p class="text-xl font-arabic text-right text-stone-800 dark:text-stone-100 leading-relaxed" dir="rtl">${item.text_ar}</p>
+        <p class="text-stone-600 dark:text-stone-300 italic text-sm">"${state.settings.language === 'English' ? item.text_en : item.text_bn}"</p>
       `;
     } else if (type === 'duas') {
       card.innerHTML = `
-        <div class="flex justify-between mb-4">
-          <span class="text-xs font-bold text-emerald-600">${item.title}</span>
-          <button onclick="toggleFavorite('duas', ${item.id}); renderFavorites('duas')">✕</button>
+        <div class="flex justify-between items-center pb-2 border-b border-stone-100 dark:border-stone-800">
+          <span class="text-xs font-bold text-emerald-700 dark:text-emerald-400 bg-emerald-50 dark:bg-emerald-950/60 px-3 py-1 rounded-full">${item.title}</span>
+          <div class="flex items-center gap-2">
+            <button class="text-xs text-stone-400 hover:text-stone-600 px-2 py-1" onclick="copyAyah('${(item.text_bn || item.text_en).replace(/'/g, "\\'")}')">📋 কপি</button>
+            <button class="w-7 h-7 rounded-full bg-stone-100 dark:bg-stone-800 text-stone-400 hover:text-red-600 flex items-center justify-center text-xs" onclick="toggleFavorite('duas', ${item.id}); renderFavorites('duas')">✕</button>
+          </div>
         </div>
-        <p class="text-xl font-arabic text-right mb-2" dir="rtl">${item.text_ar}</p>
-        <p class="text-sm text-stone-600">${state.settings.language === 'English' ? item.text_en : item.text_bn}</p>
+        <p class="text-xl font-arabic text-right text-stone-800 dark:text-stone-100 leading-relaxed" dir="rtl">${item.text_ar}</p>
+        <p class="text-sm text-stone-600 dark:text-stone-300">${state.settings.language === 'English' ? item.text_en : item.text_bn}</p>
       `;
     }
     container.appendChild(card);
@@ -1816,6 +2173,13 @@ function renderReadingProgress() {
     goalBar.style.width = `${progress}%`;
     goalText.textContent = `${progress}%`;
   }
+
+  const dashGoalBar = document.getElementById('goal-bar-dashboard');
+  const dashGoalText = document.getElementById('goal-percent-dashboard');
+  if (dashGoalBar && dashGoalText) {
+    dashGoalBar.style.width = `${progress}%`;
+    dashGoalText.textContent = `${progress}% সম্পন্ন`;
+  }
 }
 
 function incrementReadingProgress(amount) {
@@ -1827,11 +2191,13 @@ function incrementReadingProgress(amount) {
 
 function startClock() {
   const clockEl = document.getElementById('live-clock');
-  if (!clockEl) return;
   
   setInterval(() => {
     const now = new Date();
-    clockEl.textContent = now.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+    if (clockEl) {
+      clockEl.textContent = now.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+    }
+    updateNextPrayerCountdown();
   }, 1000);
 }
 
@@ -1864,8 +2230,8 @@ async function renderHafeziPage(pageNumber) {
     // Original Page Image Mode
     const imageUrl = `https://raw.githubusercontent.com/Ghafry/15-Lines-Mushaf-Images/master/images/${pageNumber}.png`;
     container.innerHTML = `
-      <div class="quran-page max-w-2xl mx-auto rounded-xl shadow-2xl p-2 sm:p-4 bg-white border border-stone-200">
-        <img src="${imageUrl}" class="w-full h-auto rounded shadow-sm border border-stone-100" alt="Hafizi Quran Page ${pageNumber}" referrerPolicy="no-referrer" onerror="this.src='https://picsum.photos/seed/quran/800/1200?blur=10'; this.onerror=null;">
+      <div class="quran-page max-w-2xl mx-auto rounded-xl shadow-2xl p-2 sm:p-4 bg-white dark:bg-stone-900 border border-stone-200 dark:border-stone-800">
+        <img src="${imageUrl}" class="w-full h-auto rounded shadow-sm border border-stone-100 dark:border-stone-800" alt="Hafizi Quran Page ${pageNumber}" referrerPolicy="no-referrer" onerror="this.onerror=null; hafeziViewMode='text'; updateHafeziButtons(); renderHafeziPage(${pageNumber});">
       </div>
     `;
   } else {
@@ -1878,8 +2244,11 @@ async function renderHafeziPage(pageNumber) {
       let pageContent = '';
       ayahs.forEach(ayah => {
         pageContent += `
-          <span class="hafezi-ayah inline text-right leading-[4] text-stone-800 font-indopak cursor-pointer hover:text-emerald-600 transition-colors" 
+          <span class="hafezi-ayah inline text-right leading-[4] text-stone-800 dark:text-stone-100 font-indopak cursor-pointer hover:text-emerald-600 transition-colors" 
+                data-surah-id="${ayah.surah.number}"
+                data-ayah-id="${ayah.numberInSurah}"
                 style="font-size: ${state.settings.fontSize}px"
+                title="ক্লিক করে তিলাওয়াত শুনুন"
                 onclick="playAyah(${ayah.surah.number}, ${ayah.numberInSurah})">
             ${ayah.text} <span class="text-emerald-700 font-bold mx-1 text-2xl">﴿${ayah.numberInSurah}﴾</span>
           </span>
